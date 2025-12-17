@@ -1,43 +1,62 @@
-# Number Plate Detection Script
+# ANPR System (Simple Guide)
 
-This workspace contains a standalone script to run the [`intigration/yolov-number-plate-recognizer`](https://huggingface.co/intigration/yolov-number-plate-recognizer) YOLOv5 model on any video and optionally save annotated videos and cropped number-plate images.
+Detect vehicle number plates in a video and get the results as detections.json. You can use a web page or the CLI.
 
-## Requirements
+## 1) Quick start – Web UI
 
-Install the dependencies (Python 3.9+ recommended):
+1. Install deps (Python 3.9+):
+   - CPU PyTorch:
+     ```bash
+     pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cpu
+     ```
+   - Core + API:
+     ```bash
+     pip install opencv-python huggingface_hub ultralytics transformers pillow fastapi uvicorn python-multipart
+     ```
+   - Optional OCR (improves plate text extraction):
+     ```bash
+     pip install easyocr
+     ```
+
+2. Start the API:
+   ```bash
+   python3 -m uvicorn api_server:app --host 0.0.0.0 --port 8000
+   ```
+
+3. Open the UI:
+   - Visit http://localhost:8000/
+   - Choose a video file and click “Upload & Process”.
+   - The page shows detections.json and lets you download it.
+
+Outputs are saved under `runs/api/outputs/<req-id>/` (annotated video/crops if selected).
+
+## 2) Command line (no web)
+
+- Run with flags:
+  ```bash
+  python3 plate_detector.py --video /path/to/video.mp4 --save-video --save-crops
+  ```
+
+- Or use the simple runner:
+  ```bash
+  python3 run_plate_detector.py
+  ```
+
+Both will download YOLO weights on first run and write results under `runs/`.
+
+## 3) API (programmatic)
+
+POST a video to `/anpr` and get JSON back:
 
 ```bash
-pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cpu
-pip install opencv-python huggingface_hub ultralytics transformers pillow
+curl -X POST http://localhost:8000/anpr \
+  -F "video=@/path/to/video.mp4" \
+  -F "save_video=false" \
+  -F "save_crops=false"
 ```
 
-If you have a CUDA-capable GPU, install the matching CUDA build of PyTorch instead of the CPU wheel.
+Response is the same detections.json shown in the UI.
 
-## Usage
-
-### Option 1 – CLI flags
-
-```bash
-python plate_detector.py --video /path/to/video.mp4 --save-video --save-crops
-```
-
-Key flags:
-
-- `--video`: **(required)** Path to the video to analyze.
-- `--output-dir`: Directory where outputs are written (default `runs/plates`).
-- `--save-video`: Save an annotated MP4 with bounding boxes.
-- `--save-crops`: Save cropped PNGs of each detected number plate under `output-dir/plates`.
-- `--device`: Torch device (`cuda`, `cuda:0`, `cpu`, etc.). Defaults to GPU when available.
-- `--conf-thres`: Detection confidence threshold (default `0.25`).
-
-### Option 2 – Hard-coded runner
-
-Edit `run_plate_detector.py` and set the `VIDEO_PATH`, `OUTPUT_DIR`, `SAVE_VIDEO`, `SAVE_CROPS`, `DEVICE`, and `CONF_THRES` values near the top. Then run:
-
-```bash
-python run_plate_detector.py
-```
-
-This is handy when you want to kick off the detector without typing CLI arguments.
-
-Both entry points download the YOLO weights (`best.pt`) from Hugging Face via `huggingface_hub`, load them through `torch.hub`'s Ultralytics YOLOv5 entry point, and process the video frame-by-frame.
+## Notes
+- First run may take longer (model downloads + initialization).
+- GPU is supported if available (PyTorch CUDA required). On CPU it still works, just slower.
