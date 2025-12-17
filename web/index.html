@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ANPR Uploader</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>ANPR Video Uploader</h1>
+      <p>Upload a video to run number plate detection via the API and get <code>detections.json</code>.</p>
+
+      <div class="row">
+        <div class="col">
+          <label for="video">Video file</label>
+          <input id="video" type="file" accept="video/*">
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:12px;">
+        <div class="col switch">
+          <input id="saveVideo" type="checkbox">
+          <label for="saveVideo" style="margin:0; font-weight:500;">Save annotated video</label>
+        </div>
+        <div class="col switch">
+          <input id="saveCrops" type="checkbox">
+          <label for="saveCrops" style="margin:0; font-weight:500;">Save plate crops</label>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="submitBtn" class="btn primary">Upload & Process</button>
+        <button id="downloadBtn" class="btn" disabled>Download JSON</button>
+        <button id="clearBtn" class="btn">Clear</button>
+      </div>
+      <div id="status" class="status"></div>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <h2 style="font-size:18px; margin:0 0 8px;">Response</h2>
+      <pre id="output">{}</pre>
+    </div>
+  </div>
+
+  <script src="/assets/app.js"></script>
+</body>
+</html>
