@@ -1,5 +1,4 @@
-#!/usr/bin/env python3
-"""Run the `intigration/yolov-number-plate-recognizer` YOLOv5 model on a video."""
+
 from __future__ import annotations
 
 import argparse
@@ -18,21 +17,21 @@ from PIL import Image
 
 try:
     from transformers import pipeline as hf_pipeline
-except ImportError:  # pragma: no cover - optional dependency
+except ImportError:  
     hf_pipeline = None
 
 try:
     import easyocr
-except ImportError:  # pragma: no cover - optional dependency
+except ImportError:  
     easyocr = None
 
-try:  # torch>=2.6 defaults to weights_only=True which requires allow-listing custom classes
+try:  
     from torch.serialization import add_safe_globals
 except ImportError:  # pragma: no cover
     add_safe_globals = None
 
 try:
-    from yolov5.models.yolo import DetectionModel  # type: ignore
+    from yolov5.models.yolo import DetectionModel 
 except ImportError:
     DetectionModel = None
 else:

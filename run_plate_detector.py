@@ -1,5 +1,4 @@
-#!/usr/bin/env python3
-"""Hard-coded runner for plate_detector so you only edit this file."""
+
 
 from __future__ import annotations
 
@@ -17,7 +16,7 @@ SAVE_VIDEO = True
 SAVE_CROPS = True
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 CONF_THRES = 0.25
-LOG_FILE: Optional[Path] = None  # set to Path("runs/selection/detections.txt") to customize
+LOG_FILE: Optional[Path] = None  
 OCR_CONF = 0.45
 # ------------------------------------------------------------------------------
 
